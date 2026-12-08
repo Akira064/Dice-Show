@@ -676,6 +676,7 @@ async function slideRoll(d,dir){
     if(o&&inside(o.x+dx,o.y+dy)&&!at(o.x+dx,o.y+dy)){bump(d);await roll(o,endDir);return o}}
   return null;
 }
+function presetHole(){if(MODE==='r'&&QS&&QS.hole){const [hx,hy]=QS.hole.split(',').map(Number);makeHole(hx,hy);dice.forEach(reflHoles)}}
 async function fallIn(d){
   const cube=d.el.querySelector('.cube');d.el.classList.remove('sel');
   d.el.style.transition='transform .7s cubic-bezier(.5,0,.9,.6),opacity .7s ease-in';cube.style.transition='transform .7s ease-in';
@@ -713,7 +714,7 @@ function startLevel(lv){
   level=lv;retried=false;try{markPlayed()}catch(e){}try{localStorage.setItem('jdv2-last','r'+lv)}catch(e){}QS=QUICK[lv-1];
   $('kind').textContent='RETO';$('hint').innerHTML='Llega a la cifra <b>o pásate</b> en los menos pasos posibles: en el par, ★★★. <b>Combo</b>: números juntos se suman; con un dado naranja, su operación. Empujar gasta 2 pasos.';
   TRAIL=!!QS.trail;TWINS=!!QS.twins;SLIDE=!!QS.slide;VACIAR=!!QS.vaciar;target=QS.T;par=QS.par;limit=QS.limit;start0=QS.specs;load(start0.map(s=>({...s})));
-  if(QS.hole){const [hx,hy]=QS.hole.split(',').map(Number);makeHole(hx,hy);dice.forEach(reflHoles)}
+  presetHole();
 $('mode').textContent=QS.trail?' · RASTRO':'';
   $('last').textContent=QS.vaciar?(QS.hole?'El agujero ya está puesto: mete todos los dados':QS.push?'Golpea dados para meterlos en el agujero':'El primer dado que muevas deja un agujero: mete todos dentro'):QS.push?'Patina hasta chocar · el dado golpeado avanza una casilla':QS.slide===2?'Gira una vez y patina hasta chocar · las estelas desvían':QS.slide?'Los dados ruedan hasta chocar · las estelas desvían':QS.twins?TW_MSG:QS.trail?'Cada casilla que dejas se vuelve agujero':'Desliza un dado';
   $('lblNow').textContent=QS.vaciar?'dentro':QS.twins?'parejas':'llevas';$('lblGoal').textContent=QS.vaciar?'dados':'consigue';
@@ -1016,7 +1017,7 @@ function achWin(){
 }
 $('achBtn').onclick=()=>{renderAch();$('ach').hidden=false};
 $('achClose').onclick=()=>{$('ach').hidden=true};
-$('retry').onclick=$('rRetry').onclick=()=>{retried=true;load(start0.map(s=>({...s})))};
+$('retry').onclick=$('rRetry').onclick=()=>{retried=true;load(start0.map(s=>({...s})));presetHole()};
 $('next').onclick=$('rMenu').onclick=()=>openMenu(MODE);
 $('mClose').onclick=closeMenu;
 $('endBtn').onclick=()=>{if(!over&&!busy&&score>=target)finish(true)};
