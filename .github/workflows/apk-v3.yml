@@ -1,0 +1,54 @@
+name: APK Android v3
+
+# Compila el APK de la versión 3 (carpeta v3/) y lo publica en Releases
+on:
+  push:
+    branches: [main]
+    paths: ["v3/index.html"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Copiar el juego dentro de la app
+        run: |
+          mkdir -p android/app/src/main/assets/www
+          cp v3/index.html android/app/src/main/assets/www/index.html
+
+      - name: Compilar
+        working-directory: android
+        run: gradle assembleDebug --no-daemon --stacktrace -PappId=io.github.akira064.diceshow.v3 "-PappName=Just Dice Show 3"
+
+      - name: Preparar APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk JustDiceShow3.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JustDiceShow3-apk
+          path: JustDiceShow3.apk
+
+      - name: Publicar en Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v3-apk-${{ github.run_number }}
+          name: Just Dice Show 3 (APK ${{ github.run_number }})
+          body: |
+            Descarga **JustDiceShow3.apk** desde el móvil e instálalo
+            (Android pedirá permiso para instalar apps de fuera de Google Play).
+          files: JustDiceShow3.apk
+          make_latest: true
